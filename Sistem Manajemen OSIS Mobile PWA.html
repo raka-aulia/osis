@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Manajemen OSIS</title>
+  
+  <!-- Manifest & Theme Settings for PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OSIS App">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3429/3429973.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eff6ff', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+            'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+            'pulse-glow': 'pulseGlow 2s infinite'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(20px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' }
+            },
+            scaleIn: {
+              '0%': { transform: 'scale(0.95)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' }
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.4' },
+              '50%': { opacity: '0.8' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Liquid Glass & iOS Styling Effects */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+    .dark .glass-card {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .dark .glass-nav {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(209, 213, 219, 0.6);
+      transition: all 0.25s ease;
+    }
+    .dark .glass-input {
+      background: rgba(51, 65, 85, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    .dark .glass-input:focus {
+      background: rgba(51, 65, 85, 0.9);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Custom Touch Active Feedback */
+    .btn-bounce {
+      transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, box-shadow 0.2s;
+    }
+    .btn-bounce:active {
+      transform: scale(0.95);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-blue-50/40 to-indigo-50/30 dark:from-gray-950 dark:via-slate-900 dark:to-gray-900 text-gray-800 dark:text-gray-100 min-h-full font-sans antialiased transition-colors duration-300">
+
+  <!-- LOGIN CONTAINER -->
+  <div id="loginOverlay" class="fixed inset-0 bg-gray-950/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in">
+    <div class="glass-card rounded-3xl p-6 w-full max-w-sm animate-scale-in">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white mb-3 text-3xl shadow-lg shadow-blue-500/30 animate-pulse-glow">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 class="text-2xl font-bold tracking-tight">Portal OSIS</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Sistem Otentikasi Pengurus OSIS</p>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-5">
+          <input type="password" id="pinInput" maxlength="6" placeholder="Masukkan PIN" 
+            class="glass-input w-full text-center text-2xl tracking-widest py-3.5 px-4 rounded-2xl text-gray-900 dark:text-white outline-none">
+          <p id="loginError" class="text-xs text-red-500 text-center mt-2 font-medium hidden animate-fade-in">PIN Salah! Silakan coba lagi.</p>
+        </div>
+        <button type="submit" class="btn-bounce w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2">
+          <i class="fa-solid fa-key text-sm"></i>
+          <span>Masuk Aplikasi</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER -->
+  <div id="app" class="hidden min-h-screen flex flex-col pb-24">
+    
+    <!-- NAVBAR TOP (FLOATING GLASS BAR) -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
+      <div class="max-w-md mx-auto glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base leading-tight tracking-tight">OSIS Mobile</h1>
+            <!-- Indikator Connection Status -->
+            <div id="connectionStatus" class="inline-flex items-center text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span>
+              <span>Online</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <!-- Toggle Dark Mode -->
+          <button onclick="toggleDarkMode()" class="btn-bounce w-9 h-9 rounded-xl glass-input flex items-center justify-center text-gray-600 dark:text-gray-300">
+            <i id="themeIcon" class="fa-solid fa-moon text-sm"></i>
+          </button>
+          <!-- Settings / Logout -->
+          <button onclick="logout()" class="btn-bounce w-9 h-9 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 flex items-center justify-center">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY CONTAINER -->
+    <main class="flex-grow max-w-md w-full mx-auto p-4 space-y-4">
+      
+      <!-- BANNER ANTREAN DATA OFFLINE (SINKRONISASI) -->
+      <div id="offlineQueueBanner" class="hidden glass-card border-amber-500/40 bg-amber-500/10 p-3.5 rounded-2xl text-xs text-amber-800 dark:text-amber-300 animate-slide-up flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-500 text-lg animate-bounce"></i>
+          <div>
+            <p class="font-bold"><span id="offlineQueueCount">0</span> Data Menunggu Dikirim</p>
+            <p class="text-[10px] opacity-80">Tersimpan di HP (Offline Queue)</p>
+          </div>
+        </div>
+        <button onclick="syncOfflineQueue()" class="btn-bounce bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-xl shadow-md text-xs">
+          Kirim Ulang
+        </button>
+      </div>
+
+      <!-- SCRIPT URL SETTING WARNING IF NOT SET -->
+      <div id="urlWarning" class="hidden glass-card border-amber-500/30 p-4 rounded-2xl text-xs text-amber-800 dark:text-amber-300 animate-slide-up">
+        <p class="font-bold flex items-center"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2 text-base"></i> Web App URL Belum Dikonfigurasi!</p>
+        <p class="mt-1 opacity-90">Masukkan URL Google Apps Script Anda pada variabel <code class="bg-amber-500/20 px-1.5 py-0.5 rounded font-mono">SCRIPT_URL</code> di dalam file ini.</p>
+      </div>
+
+      <!-- TAB 1: KEUANGAN -->
+      <section id="tabKeuangan" class="tab-content space-y-4 animate-slide-up">
+        
+        <!-- Dashboard Card ringkas -->
+        <div class="relative overflow-hidden rounded-3xl p-6 text-white shadow-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 border border-white/20">
+          <div class="absolute -right-6 -bottom-6 opacity-15 text-9xl transform rotate-12 pointer-events-none"><i class="fa-solid fa-wallet"></i></div>
+          <p class="text-xs font-semibold text-blue-100 uppercase tracking-widest">Total Saldo OSIS</p>
+          <h2 id="dashSaldo" class="text-3xl font-black mt-1 tracking-tight">Rp 0</h2>
+          
+          <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/20 backdrop-blur-xs">
+            <div>
+              <p class="text-[11px] text-blue-100 flex items-center font-medium"><i class="fa-solid fa-circle-arrow-down text-emerald-300 mr-1.5"></i> Pemasukan</p>
+              <p id="dashPemasukan" class="font-extrabold text-sm text-emerald-300 mt-0.5">Rp 0</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-blue-100 flex items-center font-medium"><i class="fa-solid fa-circle-arrow-up text-rose-300 mr-1.5"></i> Pengeluaran</p>
+              <p id="dashPengeluaran" class="font-extrabold text-sm text-rose-300 mt-0.5">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Input Keuangan -->
+        <div class="glass-card rounded-3xl p-5">
+          <h3 class="font-bold text-base mb-4 flex items-center"><i class="fa-solid fa-circle-plus text-blue-500 mr-2"></i> Tambah Transaksi</h3>
+          <form id="formKeuangan" onsubmit="handleKeuanganSubmit(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1 opacity-80">Tanggal</label>
+              <input type="date" id="finTanggal" required class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold mb-1 opacity-80">Jenis</label>
+                <select id="finJenis" required class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+                  <option value="Pemasukan">Pemasukan</option>
+                  <option value="Pengeluaran">Pengeluaran</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1 opacity-80">Kategori</label>
+                <select id="finKategori" required class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+                  <option value="Iuran">Iuran</option>
+                  <option value="Donasi">Donasi</option>
+                  <option value="Kegiatan">Kegiatan</option>
+                  <option value="Konsumsi">Konsumsi</option>
+                  <option value="Perlengkapan">Perlengkapan</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1 opacity-80">Nominal (Rp)</label>
+              <input type="text" id="finNominal" required placeholder="0" oninput="formatRupiahInput(this)" class="glass-input w-full text-sm p-3 rounded-2xl outline-none font-bold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1 opacity-80">Keterangan</label>
+              <input type="text" id="finKeterangan" required placeholder="Contoh: Pembelian spidol & kertas" class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+            </div>
+
+            <button type="submit" id="btnSubmitKeuangan" class="btn-bounce w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-paper-plane text-sm"></i>
+              <span>Simpan Transaksi</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Riwayat Transaksi & Filter -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-sm tracking-tight">Riwayat Transaksi</h3>
+            <button onclick="exportCSV('keuangan')" class="btn-bounce text-xs bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-semibold px-3 py-1.5 rounded-xl border border-blue-500/20">
+              <i class="fa-solid fa-download mr-1"></i> Export
+            </button>
+          </div>
+
+          <!-- Filter -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <select id="filterJenis" onchange="renderKeuanganHistory()" class="glass-input text-xs p-2.5 rounded-xl outline-none">
+              <option value="ALL">Semua Jenis</option>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+            <input type="month" id="filterBulan" onchange="renderKeuanganHistory()" class="glass-input text-xs p-2.5 rounded-xl outline-none">
+          </div>
+
+          <div id="listKeuangan" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <p class="text-xs text-center text-gray-400 py-6">Belum ada data transaksi.</p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 2: PIKET GERBANG -->
+      <section id="tabPiket" class="tab-content space-y-4 hidden">
+        
+        <!-- Rekap Ringkas -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card p-3 rounded-2xl text-center">
+            <p class="text-[10px] font-semibold text-gray-400">Hari Ini</p>
+            <p id="statPiketHariIni" class="text-xl font-black text-blue-600 dark:text-blue-400">0</p>
+          </div>
+          <div class="glass-card p-3 rounded-2xl text-center">
+            <p class="text-[10px] font-semibold text-gray-400">Top Pelanggaran</p>
+            <p id="statAtributTop" class="text-xs font-bold text-amber-500 truncate mt-1">-</p>
+          </div>
+          <div class="glass-card p-3 rounded-2xl text-center">
+            <p class="text-[10px] font-semibold text-gray-400">Kelas Terbanyak</p>
+            <p id="statKelasTop" class="text-xs font-bold text-rose-500 truncate mt-1">-</p>
+          </div>
+        </div>
+
+        <!-- Form Input Siswa Piket -->
+        <div class="glass-card rounded-3xl p-5">
+          <h3 class="font-bold text-base mb-4 flex items-center"><i class="fa-solid fa-user-xmark text-rose-500 mr-2"></i> Catat Pelanggaran Siswa</h3>
+          
+          <form id="formPiket" onsubmit="tambahKeDraftPiket(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1 opacity-80">Nama Siswa</label>
+              <input type="text" id="piketNama" required list="siswaAutocomplete" autocomplete="off" placeholder="Ketik nama siswa..." 
+                onblur="cekFrekuensiPelanggaran(this.value)"
+                class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+              <datalist id="siswaAutocomplete"></datalist>
+              <!-- Alert Peringatan 3x Pelanggaran -->
+              <div id="alertWarningSiswa" class="hidden mt-2 text-xs bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 p-2.5 rounded-xl flex items-center animate-slide-up">
+                <i class="fa-solid fa-triangle-exclamation mr-2 text-base"></i>
+                <span id="textWarningSiswa" class="font-medium">Siswa ini sudah pernah dicatat 3x atau lebih!</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold mb-1 opacity-80">Kelas</label>
+                <select id="piketKelas" required class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+                  <!-- Generated via JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1 opacity-80">Petugas Piket</label>
+                <input type="text" id="piketPetugas" required placeholder="Nama Anda" class="glass-input w-full text-sm p-3 rounded-2xl outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-2 opacity-80">Atribut Kurang / Pelanggaran</label>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Topi" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Topi</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Dasi" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Dasi</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Sabuk" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Sabuk</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Kaos Kaki" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Kaos Kaki</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Sepatu" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Sepatu</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Name Tag" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Name Tag</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Badge OSIS" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Badge OSIS</span>
+                </label>
+                <label class="btn-bounce flex items-center space-x-2 p-2.5 rounded-xl glass-input cursor-pointer">
+                  <input type="checkbox" name="atributCheck" value="Seragam" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"> <span>Seragam</span>
+                </label>
+              </div>
+              <input type="text" id="atributLainnya" placeholder="Lainnya (Opsional)" class="glass-input w-full text-xs p-3 rounded-2xl outline-none mt-2.5">
+            </div>
+
+            <button type="submit" class="btn-bounce w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-3 rounded-2xl transition shadow-lg shadow-emerald-500/25 flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-plus text-sm"></i>
+              <span>Tambah ke Daftar Sementara</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar Sementara / Draft Batch -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-sm tracking-tight flex items-center">
+              Daftar Sementara 
+              <span id="badgeDraftCount" class="ml-2 bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs px-2.5 py-0.5 rounded-full font-bold border border-blue-500/20">0</span>
+            </h3>
+            <button onclick="kosongkanDraftPiket()" class="text-xs text-rose-500 hover:underline font-medium">Kosongkan</button>
+          </div>
+
+          <div id="listDraftPiket" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <p class="text-xs text-center text-gray-400 py-6">Belum ada siswa di daftar sementara.</p>
+          </div>
+
+          <button id="btnSubmitBatchPiket" onclick="submitBatchPiket()" disabled class="btn-bounce w-full mt-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-300 disabled:to-gray-400 dark:disabled:from-slate-700 dark:disabled:to-slate-800 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+            <span>Submit Semua Data ke Sheet</span>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- NAVIGATION BAR BOTTOM (FLOATING LIQUID GLASS BAR) -->
+    <nav class="fixed bottom-3 inset-x-4 max-w-md mx-auto z-30">
+      <div class="glass-nav rounded-3xl p-1.5 shadow-2xl flex justify-around">
+        <button onclick="switchTab('keuangan')" id="navKeuangan" class="btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-blue-600 dark:text-blue-400 font-bold bg-blue-500/10 border border-blue-500/20 transition-all duration-300">
+          <i class="fa-solid fa-calculator text-lg"></i>
+          <span class="text-[10px] mt-0.5">Keuangan</span>
+        </button>
+        <button onclick="switchTab('piket')" id="navPiket" class="btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-gray-400 dark:text-gray-500 font-medium transition-all duration-300">
+          <i class="fa-solid fa-clipboard-user text-lg"></i>
+          <span class="text-[10px] mt-0.5">Piket Gerbang</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- LOADING OVERLAY WITH GLASS BLUR -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 bg-gray-950/60 backdrop-blur-md z-50 flex flex-col items-center justify-center text-white animate-fade-in">
+    <div class="w-14 h-14 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p id="loadingText" class="text-sm font-semibold tracking-wide">Mengirim data...</p>
+  </div>
+
+  <!-- TOAST NOTIFICATION WITH GLASS EFFECT -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div id="toastContent" class="glass-card bg-gray-900/90 text-white text-xs px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2.5 animate-scale-in border border-white/20">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+      <span id="toastMsg" class="font-semibold">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APP LOGIC -->
+  <script>
+    /**
+     * KONFIGURASI UTAMA
+     */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwozgId9r-VBlBnZNXO7MElLPgWok07E9Lm00ECNtwnk-Eeq67iLZVoKbClmfr0o9l8Ag/exec";
+    const DEFAULT_PIN = "1234";
+
+    // State Aplikasi
+    let state = {
+      piketDraft: [],
+      piketHistory: [],
+      keuanganHistory: [],
+      siswaFreq: [],
+      offlineQueue: []
+    };
+
+    // Inisialisasi saat Halaman Dimuat
+    window.onload = function() {
+      initKelasDropdown();
+      setTodayDate();
+      checkSavedPIN();
+      loadDraftFromStorage();
+      loadOfflineQueue();
+      initNetworkListeners();
+      registerServiceWorker();
+
+      if (SCRIPT_URL === "ISI_URL_WEB_APP_ANDA_DI_SINI" || !SCRIPT_URL) {
+        document.getElementById('urlWarning').classList.remove('hidden');
+      }
+    };
+
+    // 1. REGISTRASI SERVICE WORKER UNTUK PWA OFFLINE
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker Registered:', reg.scope))
+          .catch(err => console.error('Service Worker Registration Failed:', err));
+      }
+    }
+
+    // 2. STATUS JARINGAN ONLINE / OFFLINE DETECTOR
+    function initNetworkListeners() {
+      updateNetworkStatus();
+      window.addEventListener('online', () => {
+        updateNetworkStatus();
+        showToast("Koneksi terhubung kembali (Online)", "success");
+        syncOfflineQueue(); // Sinkronkan data otomatis jika ada antrean
+      });
+      window.addEventListener('offline', () => {
+        updateNetworkStatus();
+        showToast("Anda sedang Offline. Data akan disimpan lokal.", "error");
+      });
+    }
+
+    function updateNetworkStatus() {
+      const isOnline = navigator.onLine;
+      const statusEl = document.getElementById('connectionStatus');
+      
+      if (isOnline) {
+        statusEl.className = "inline-flex items-center text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full border border-emerald-500/20";
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse"></span><span>Online</span>`;
+      } else {
+        statusEl.className = "inline-flex items-center text-[10px] bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold px-2 py-0.5 rounded-full border border-rose-500/20";
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1"></span><span>Offline</span>`;
+      }
+    }
+
+    // 3. ANTREAN OFFLINE (OFFLINE QUEUE SYSTEM)
+    function saveOfflineQueue() {
+      localStorage.setItem('osis_offline_queue', JSON.stringify(state.offlineQueue));
+      updateOfflineQueueUI();
+    }
+
+    function loadOfflineQueue() {
+      const saved = localStorage.getItem('osis_offline_queue');
+      if (saved) {
+        try {
+          state.offlineQueue = JSON.parse(saved);
+        } catch(e) {}
+      }
+      updateOfflineQueueUI();
+    }
+
+    function updateOfflineQueueUI() {
+      const banner = document.getElementById('offlineQueueBanner');
+      const countEl = document.getElementById('offlineQueueCount');
+      countEl.textContent = state.offlineQueue.length;
+
+      if (state.offlineQueue.length > 0) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function addToOfflineQueue(action, payload) {
+      state.offlineQueue.push({ id: Date.now(), action, payload });
+      saveOfflineQueue();
+      showToast("Tersimpan dalam antrean offline HP", "success");
+    }
+
+    async function syncOfflineQueue() {
+      if (!navigator.onLine || state.offlineQueue.length === 0) return;
+
+      showLoading(true, `Mengirim ${state.offlineQueue.length} data antrean...`);
+      const remainingQueue = [];
+
+      for (const item of state.offlineQueue) {
+        try {
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ action: item.action, payload: item.payload })
+          });
+          const res = await response.json();
+          if (res.status !== 'success') {
+            remainingQueue.push(item);
+          }
+        } catch (err) {
+          remainingQueue.push(item);
+        }
+      }
+
+      state.offlineQueue = remainingQueue;
+      saveOfflineQueue();
+      showLoading(false);
+
+      if (remainingQueue.length === 0) {
+        showToast("Semua data offline berhasil terkirim!", "success");
+        fetchDataFromSheet();
+      } else {
+        showToast("Sebagian data gagal terkirim", "error");
+      }
+    }
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+      localStorage.setItem('osis_theme', isDark ? 'dark' : 'light');
+    }
+
+    if (localStorage.getItem('osis_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+
+    // Login System Simple PIN
+    function handleLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value;
+      if (pin === DEFAULT_PIN) {
+        localStorage.setItem('osis_logged', 'true');
+        showApp();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function checkSavedPIN() {
+      if (localStorage.getItem('osis_logged') === 'true') {
+        showApp();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('osis_logged');
+      location.reload();
+    }
+
+    function showApp() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      if (navigator.onLine) {
+        fetchDataFromSheet();
+      }
+    }
+
+    // Navigation Tab Switcher
+    function switchTab(tabName) {
+      const tabK = document.getElementById('tabKeuangan');
+      const tabP = document.getElementById('tabPiket');
+      const navK = document.getElementById('navKeuangan');
+      const navP = document.getElementById('navPiket');
+
+      if (tabName === 'keuangan') {
+        tabP.classList.add('hidden');
+        tabK.classList.remove('hidden');
+        navK.className = "btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-blue-600 dark:text-blue-400 font-bold bg-blue-500/10 border border-blue-500/20 transition-all duration-300";
+        navP.className = "btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-gray-400 dark:text-gray-500 font-medium transition-all duration-300";
+      } else {
+        tabK.classList.add('hidden');
+        tabP.classList.remove('hidden');
+        navP.className = "btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-blue-600 dark:text-blue-400 font-bold bg-blue-500/10 border border-blue-500/20 transition-all duration-300";
+        navK.className = "btn-bounce flex flex-col items-center py-2 px-6 rounded-2xl text-gray-400 dark:text-gray-500 font-medium transition-all duration-300";
+      }
+    }
+
+    // Inisialisasi Kelas
+    function initKelasDropdown() {
+      const select = document.getElementById('piketKelas');
+      select.innerHTML = '';
+      const tingkat = ['X', 'XI', 'XII'];
+      tingkat.forEach(t => {
+        for (let i = 1; i <= 8; i++) {
+          const opt = document.createElement('option');
+          opt.value = `${t}-${i}`;
+          opt.textContent = `${t}-${i}`;
+          select.appendChild(opt);
+        }
+      });
+    }
+
+    function setTodayDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('finTanggal').value = today;
+    }
+
+    function formatRupiahInput(input) {
+      let value = input.value.replace(/\D/g, '');
+      input.value = new Intl.NumberFormat('id-ID').format(value || 0);
+    }
+
+    function cleanRupiahToNumber(str) {
+      return parseFloat(str.replace(/\./g, '')) || 0;
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(num || 0);
+    }
+
+    // AJAX API Callers (dengan dukungan offline)
+    async function fetchDataFromSheet() {
+      if (!SCRIPT_URL || SCRIPT_URL.includes("ISI_URL") || !navigator.onLine) return;
+
+      showLoading(true, "Sinkronisasi data...");
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: "getData" })
+        });
+        const res = await response.json();
+        
+        if (res.status === 'success') {
+          state.keuanganHistory = res.result.keuangan || [];
+          state.piketHistory = res.result.piket || [];
+          
+          updateDashboardKeuangan();
+          renderKeuanganHistory();
+          updateAutocompleteAndStats();
+        }
+      } catch (err) {
+        showToast("Koneksi gagal, menggunakan cache lokal", "error");
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // Submit Keuangan
+    async function handleKeuanganSubmit(e) {
+      e.preventDefault();
+      const nominalNum = cleanRupiahToNumber(document.getElementById('finNominal').value);
+      if (nominalNum <= 0) {
+        showToast("Nominal harus lebih besar dari 0", "error");
+        return;
+      }
+
+      const payload = {
+        tanggal: document.getElementById('finTanggal').value,
+        jenis: document.getElementById('finJenis').value,
+        kategori: document.getElementById('finKategori').value,
+        nominal: nominalNum,
+        keterangan: document.getElementById('finKeterangan').value
+      };
+
+      if (!navigator.onLine) {
+        addToOfflineQueue("addKeuangan", payload);
+        document.getElementById('finNominal').value = '';
+        document.getElementById('finKeterangan').value = '';
+        return;
+      }
+
+      showLoading(true, "Menyimpan transaksi...");
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: "addKeuangan", payload: payload })
+        });
+        const res = await response.json();
+        
+        if (res.status === 'success') {
+          showToast("Transaksi berhasil disimpan!", "success");
+          document.getElementById('finNominal').value = '';
+          document.getElementById('finKeterangan').value = '';
+          fetchDataFromSheet();
+        } else {
+          throw new Error(res.message);
+        }
+      } catch (err) {
+        addToOfflineQueue("addKeuangan", payload);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function updateDashboardKeuangan() {
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+
+      state.keuanganHistory.forEach(item => {
+        const val = parseFloat(item.nominal) || 0;
+        if ((item.jenis || '').toLowerCase() === 'pemasukan') totalMasuk += val;
+        else totalKeluar += val;
+      });
+
+      const saldo = totalMasuk - totalKeluar;
+      document.getElementById('dashPemasukan').textContent = formatRp(totalMasuk);
+      document.getElementById('dashPengeluaran').textContent = formatRp(totalKeluar);
+      document.getElementById('dashSaldo').textContent = formatRp(saldo);
+    }
+
+    function renderKeuanganHistory() {
+      const filterJenis = document.getElementById('filterJenis').value;
+      const filterBulan = document.getElementById('filterBulan').value;
+      const container = document.getElementById('listKeuangan');
+
+      let filtered = state.keuanganHistory.filter(item => {
+        let matchJenis = (filterJenis === 'ALL') || (item.jenis === filterJenis);
+        let matchBulan = true;
+
+        if (filterBulan && item.tanggal) {
+          const parts = item.tanggal.toString().split('/');
+          if (parts.length === 3) {
+            const itemMonth = `${parts[2]}-${parts[1].padStart(2, '0')}`;
+            matchBulan = (itemMonth === filterBulan);
+          }
+        }
+        return matchJenis && matchBulan;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center text-gray-400 py-6">Data transaksi tidak ditemukan.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.reverse().map(item => {
+        const isMasuk = (item.jenis || '').toLowerCase() === 'pemasukan';
+        return `
+          <div class="p-3 rounded-2xl glass-input flex items-center justify-between animate-fade-in">
+            <div class="space-y-0.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isMasuk ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20'}">${item.kategori}</span>
+              <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-1">${item.keterangan}</p>
+              <p class="text-[10px] text-gray-400">${item.tanggal}</p>
+            </div>
+            <p class="text-xs font-black ${isMasuk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${isMasuk ? '+' : '-'} ${formatRp(item.nominal)}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Submit Piket Batch
+    function tambahKeDraftPiket(e) {
+      e.preventDefault();
+
+      const nama = document.getElementById('piketNama').value.trim();
+      const kelas = document.getElementById('piketKelas').value;
+      const petugas = document.getElementById('piketPetugas').value.trim();
+      const lainnya = document.getElementById('atributLainnya').value.trim();
+
+      const checkedBoxes = Array.from(document.querySelectorAll('input[name="atributCheck"]:checked')).map(cb => cb.value);
+      if (lainnya) checkedBoxes.push(lainnya);
+
+      if (checkedBoxes.length === 0) {
+        showToast("Pilih setidaknya satu atribut yang kurang!", "error");
+        return;
+      }
+
+      const now = new Date();
+      const jamStr = now.toTimeString().split(' ')[0].substring(0, 5);
+      const tglStr = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth()+1).toString().padStart(2, '0')}/${now.getFullYear()}`;
+
+      const itemData = {
+        id: Date.now(),
+        tanggal: tglStr,
+        jam: jamStr,
+        nama: nama,
+        kelas: kelas,
+        atribut: checkedBoxes.join(', '),
+        petugas: petugas
+      };
+
+      state.piketDraft.push(itemData);
+      saveDraftToStorage();
+      renderDraftPiket();
+
+      document.getElementById('piketNama').value = '';
+      document.getElementById('atributLainnya').value = '';
+      document.querySelectorAll('input[name="atributCheck"]').forEach(cb => cb.checked = false);
+      document.getElementById('alertWarningSiswa').classList.add('hidden');
+      
+      showToast("Ditambahkan ke daftar sementara", "success");
+    }
+
+    function renderDraftPiket() {
+      const container = document.getElementById('listDraftPiket');
+      const badge = document.getElementById('badgeDraftCount');
+      const btnSubmit = document.getElementById('btnSubmitBatchPiket');
+
+      badge.textContent = state.piketDraft.length;
+      btnSubmit.disabled = state.piketDraft.length === 0;
+
+      if (state.piketDraft.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center text-gray-400 py-6">Belum ada siswa di daftar sementara.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.piketDraft.map(item => `
+        <div class="p-3 rounded-2xl glass-input flex items-center justify-between animate-fade-in">
+          <div class="space-y-0.5">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-gray-800 dark:text-gray-100">${item.nama}</span>
+              <span class="text-[10px] bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold px-2 py-0.5 rounded-full border border-blue-500/20">${item.kelas}</span>
+            </div>
+            <p class="text-[11px] text-rose-500 dark:text-rose-400 font-medium">${item.atribut}</p>
+            <p class="text-[9px] text-gray-400">Jam: ${item.jam} | Petugas: ${item.petugas}</p>
+          </div>
+          <button onclick="hapusDraftItem(${item.id})" class="btn-bounce text-rose-400 hover:text-rose-600 p-2">
+            <i class="fa-solid fa-trash-can text-sm"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function hapusDraftItem(id) {
+      state.piketDraft = state.piketDraft.filter(item => item.id !== id);
+      saveDraftToStorage();
+      renderDraftPiket();
+    }
+
+    function kosongkanDraftPiket() {
+      state.piketDraft = [];
+      saveDraftToStorage();
+      renderDraftPiket();
+    }
+
+    async function submitBatchPiket() {
+      if (state.piketDraft.length === 0) return;
+
+      if (!navigator.onLine) {
+        addToOfflineQueue("addPiketBatch", state.piketDraft);
+        kosongkanDraftPiket();
+        return;
+      }
+
+      showLoading(true, `Mengirim ${state.piketDraft.length} data piket...`);
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: "addPiketBatch", payload: state.piketDraft })
+        });
+        const res = await response.json();
+        
+        if (res.status === 'success') {
+          showToast(`Berhasil menyimpan ${res.result.count} data siswa!`, "success");
+          kosongkanDraftPiket();
+          fetchDataFromSheet();
+        } else {
+          throw new Error(res.message);
+        }
+      } catch (err) {
+        addToOfflineQueue("addPiketBatch", state.piketDraft);
+        kosongkanDraftPiket();
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function updateAutocompleteAndStats() {
+      const dataList = document.getElementById('siswaAutocomplete');
+      dataList.innerHTML = '';
+
+      state.siswaFreq = {};
+      const classFreq = {};
+      const attrFreq = {};
+      let totalHariIni = 0;
+
+      const now = new Date();
+      const tglHariIni = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth()+1).toString().padStart(2, '0')}/${now.getFullYear()}`;
+
+      state.piketHistory.forEach(item => {
+        const nama = item.nama;
+        if (nama) {
+          state.siswaFreq[nama] = (state.siswaFreq[nama] || 0) + 1;
+        }
+
+        if (item.tanggal === tglHariIni) {
+          totalHariIni++;
+        }
+
+        if (item.kelas) {
+          classFreq[item.kelas] = (classFreq[item.kelas] || 0) + 1;
+        }
+
+        if (item.atribut) {
+          const list = item.atribut.split(', ');
+          list.forEach(a => {
+            attrFreq[a] = (attrFreq[a] || 0) + 1;
+          });
+        }
+      });
+
+      Object.keys(state.siswaFreq).forEach(nama => {
+        const opt = document.createElement('option');
+        opt.value = nama;
+        dataList.appendChild(opt);
+      });
+
+      document.getElementById('statPiketHariIni').textContent = totalHariIni;
+      const topAttr = Object.entries(attrFreq).sort((a,b) => b[1] - a[1])[0];
+      document.getElementById('statAtributTop').textContent = topAttr ? `${topAttr[0]} (${topAttr[1]})` : '-';
+
+      const topClass = Object.entries(classFreq).sort((a,b) => b[1] - a[1])[0];
+      document.getElementById('statKelasTop').textContent = topClass ? `${topClass[0]} (${topClass[1]})` : '-';
+    }
+
+    function cekFrekuensiPelanggaran(nama) {
+      if (!nama) return;
+      const count = state.siswaFreq[nama] || 0;
+      const alertBox = document.getElementById('alertWarningSiswa');
+      const alertText = document.getElementById('textWarningSiswa');
+
+      if (count >= 3) {
+        alertText.textContent = `Peringatan! ${nama} sudah dicatat ${count} kali!`;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function saveDraftToStorage() {
+      localStorage.setItem('osis_piket_draft', JSON.stringify(state.piketDraft));
+    }
+
+    function loadDraftFromStorage() {
+      const saved = localStorage.getItem('osis_piket_draft');
+      if (saved) {
+        try {
+          state.piketDraft = JSON.parse(saved);
+          renderDraftPiket();
+        } catch(e) {}
+      }
+    }
+
+    function exportCSV(type) {
+      let data = [];
+      let filename = '';
+
+      if (type === 'keuangan') {
+        data = state.keuanganHistory;
+        filename = 'Laporan_Keuangan_OSIS.csv';
+      } else {
+        data = state.piketHistory;
+        filename = 'Laporan_Piket_Gerbang.csv';
+      }
+
+      if (data.length === 0) {
+        showToast("Tidak ada data untuk di-export", "error");
+        return;
+      }
+
+      const headers = Object.keys(data[0]).join(',');
+      const rows = data.map(obj => Object.values(obj).map(v => `"${v}"`).join(','));
+      const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join("\n");
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function showLoading(show, text = "Memproses...") {
+      const el = document.getElementById('loadingOverlay');
+      document.getElementById('loadingText').textContent = text;
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = msg;
+      if (type === 'success') {
+        toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+      } else {
+        toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+      }
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
